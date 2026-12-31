@@ -1,7 +1,7 @@
 {
   "name": "radio-925-fm-render",
-  "version": "1.1.0",
-  "description": "Estação 92.5 FM para Grand Sertão Auto no Render com leitura recursiva de pastas/cantores",
+  "version": "1.2.0",
+  "description": "Estação 92.5 FM para Grand Sertão Auto no Render com pastas por cantor, /api/artists e /api/tracks/select",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

@@ -19,7 +19,7 @@
 
   .radio-unit {
     width: 100%;
-    max-width: 580px;
+    max-width: 640px;
     background: linear-gradient(180deg, #312721 0%, #191411 100%);
     border: 3px solid #524337;
     border-radius: 16px;
@@ -154,8 +154,32 @@
   .sliders label { display: flex; flex-direction: column; gap: 6px; }
   input[type="range"] { accent-color: #e09f3e; cursor: pointer; }
 
-  .api-box {
+  .catalog {
     margin-top: 14px;
+    padding: 12px;
+    background: #211b17;
+    border: 1px solid #41352c;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+  .catalog-row {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+  select {
+    background: #14100d;
+    color: #f3e8d2;
+    border: 1px solid #5e4e41;
+    border-radius: 6px;
+    padding: 9px 8px;
+    font-size: 11px;
+  }
+  .catalog button { padding: 9px 10px; }
+
+  .api-box {
+    margin-top: 12px;
     padding: 10px 12px;
     background: #211b17;
     border: 1px solid #41352c;
@@ -208,15 +232,23 @@
     </label>
   </div>
 
+  <div class="catalog">
+    <div class="catalog-row">
+      <select id="artist-select"><option value="">Todos os cantores</option></select>
+      <select id="track-select"><option value="">Selecione uma música</option></select>
+      <button id="btn-play-selected">▶ Tocar</button>
+    </div>
+  </div>
+
   <div class="api-box">
     <div>🎵 <strong>musicas/</strong>: <span id="count-musicas">0</span></div>
-    <div>JSON: <code>/api/station</code></div>
+    <div>API: <code>/api/artists</code> • <code>/api/tracks/select</code></div>
   </div>
 </div>
 
 <script>
 let audioCtx = null, masterGain = null, staticGain = null, musicGain = null, musicEl = null;
-let isOn = false, tracks = [], trackIdx = 0, eqTimer = null;
+let isOn = false, tracks = [], artistsData = [], trackIdx = 0, eqTimer = null;
 
 const $ = (id) => document.getElementById(id);
 const eqEl = $("eq-bars");
@@ -287,30 +319,67 @@ function updateBadge() {
   }
 }
 
-async function fetchStation() {
-  try {
-    const res = await fetch("/api/station", { cache: "no-store" });
-    const data = await res.json();
-    tracks = Array.isArray(data.tracks) ? data.tracks : [];
-  } catch (_) {
-    tracks = [];
+function populateCatalog() {
+  const artistSel = $("artist-select");
+  const prevArtist = artistSel.value;
+  artistSel.innerHTML = `<option value="">Todos os cantores</option>`;
+
+  for (const group of artistsData) {
+    const opt = document.createElement("option");
+    opt.value = group.artist;
+    opt.textContent = `${group.artist} (${group.count})`;
+    artistSel.appendChild(opt);
   }
-  $("count-musicas").textContent = `${tracks.length} faixa(s)`;
-  updateBadge();
+  if (artistsData.some((g) => g.artist === prevArtist)) {
+    artistSel.value = prevArtist;
+  }
+  populateTracksForArtist();
 }
 
-function playNextTrack() {
-  if (!isOn) return;
-  if (tracks.length === 0) {
-    $("status-mode").textContent = "SEM MÚSICAS";
-    $("status-text").textContent = "Pasta musicas/ vazia no Render — só chiando na 92.5 FM.";
-    setStatic(Math.max(0.22, parseFloat($("static-slider").value)));
+function populateTracksForArtist() {
+  const selectedArtist = $("artist-select").value;
+  const trackSel = $("track-select");
+  trackSel.innerHTML = "";
+
+  const list = selectedArtist
+    ? tracks.filter((t) => t.artist === selectedArtist)
+    : tracks;
+
+  if (!list.length) {
+    trackSel.innerHTML = `<option value="">Sem músicas</option>`;
     return;
   }
 
-  const item = tracks[trackIdx % tracks.length];
-  trackIdx++;
+  for (const t of list) {
+    const opt = document.createElement("option");
+    opt.value = String(t.index);
+    opt.textContent = selectedArtist ? t.title : `${t.artist} — ${t.title}`;
+    trackSel.appendChild(opt);
+  }
+}
 
+async function fetchStation() {
+  try {
+    const [stationRes, artistsRes] = await Promise.all([
+      fetch("/api/station", { cache: "no-store" }),
+      fetch("/api/artists", { cache: "no-store" })
+    ]);
+    const stationData = await stationRes.json();
+    const artistsJson = await artistsRes.json();
+    tracks = Array.isArray(stationData.tracks) ? stationData.tracks : [];
+    artistsData = Array.isArray(artistsJson.artists) ? artistsJson.artists : [];
+  } catch (_) {
+    tracks = [];
+    artistsData = [];
+  }
+  $("count-musicas").textContent = `${tracks.length} faixa(s) • ${artistsData.length} cantor(es)`;
+  populateCatalog();
+  updateBadge();
+}
+
+function playItem(item) {
+  if (!isOn || !item) return;
+  trackIdx = typeof item.index === "number" ? item.index + 1 : trackIdx + 1;
   const title = item.title || item.file;
   const artist = item.artist || "92.5 FM";
 
@@ -327,6 +396,43 @@ function playNextTrack() {
   musicEl.play().catch(() => {});
 }
 
+function playNextTrack() {
+  if (!isOn) return;
+  if (tracks.length === 0) {
+    $("status-mode").textContent = "SEM MÚSICAS";
+    $("status-text").textContent = "Pasta musicas/ vazia no Render — só chiando na 92.5 FM.";
+    setStatic(Math.max(0.22, parseFloat($("static-slider").value)));
+    return;
+  }
+
+  const item = tracks[trackIdx % tracks.length];
+  playItem(item);
+}
+
+async function playSelectedFromApi() {
+  const idxVal = $("track-select").value;
+  if (idxVal === "") return;
+
+  initAudio();
+  if (audioCtx.state === "suspended") await audioCtx.resume();
+  isOn = true;
+  $("btn-power").classList.add("power-on");
+  $("btn-power").textContent = "⏻ Desligar";
+  startEq();
+  updateBadge();
+
+  try {
+    const res = await fetch(`/api/tracks/select?index=${encodeURIComponent(idxVal)}`, {
+      cache: "no-store"
+    });
+    if (!res.ok) throw new Error("Falha ao selecionar");
+    const data = await res.json();
+    playItem(data.track);
+  } catch (_) {
+    $("status-text").textContent = "Não foi possível selecionar essa música pela API.";
+  }
+}
+
 function startEq() {
   if (eqTimer) clearInterval(eqTimer);
   eqTimer = setInterval(() => {
@@ -337,6 +443,9 @@ function startEq() {
     });
   }, 105);
 }
+
+$("artist-select").addEventListener("change", populateTracksForArtist);
+$("btn-play-selected").addEventListener("click", playSelectedFromApi);
 
 $("btn-power").addEventListener("click", async () => {
   initAudio();
@@ -383,6 +492,7 @@ $("static-slider").addEventListener("input", () => {
   setStatic(tracks.length > 0 ? s * 0.20 : Math.max(0.22, s));
 });
 
+fetchStation();
 startEq();
 </script>
 </body>

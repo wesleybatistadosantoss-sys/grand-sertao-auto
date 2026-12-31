@@ -1,6 +1,6 @@
 /**
  * Ponte para conectar o jogo (Grand Sertão Auto) à estação 92.5 FM hospedada no Render.
- * Suporta subpastas por cantor em musicas/<Cantor>/<Musica>.mp3.
+ * Suporta subpastas por cantor, listagem por artista e seleção de música específica via API.
  */
 export class Radio925Client {
   constructor(baseUrl) {
@@ -26,6 +26,38 @@ export class Radio925Client {
     return data;
   }
 
+  async getArtists(artistName = "") {
+    const qs = artistName ? `?artist=${encodeURIComponent(artistName)}` : "";
+    const res = await fetch(`${this.baseUrl}/api/artists${qs}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("Falha ao consultar /api/artists");
+    return res.json();
+  }
+
+  async selectTrack({ index, artist, title, file } = {}) {
+    const params = new URLSearchParams();
+    if (index !== undefined && index !== null) params.set("index", String(index));
+    if (artist) params.set("artist", artist);
+    if (title) params.set("title", title);
+    if (file) params.set("file", file);
+
+    const res = await fetch(`${this.baseUrl}/api/tracks/select?${params.toString()}`, {
+      cache: "no-store"
+    });
+    if (!res.ok) throw new Error("Música não encontrada na API");
+    const data = await res.json();
+    this.index = data.index;
+
+    const existing = this.tracks.find((t) => t.index === data.index);
+    if (!existing && data.track) {
+      this.tracks.push(data.track);
+    }
+
+    if (this.isOn) {
+      this.playTrack(data.track);
+    }
+    return data.track;
+  }
+
   setVolume(vol) {
     this.audio.volume = Math.max(0, Math.min(1, vol));
   }
@@ -46,12 +78,17 @@ export class Radio925Client {
     return this.tracks[this.index % this.tracks.length];
   }
 
-  playCurrent() {
-    const track = this.getCurrentTrack();
+  playTrack(track) {
     if (!track || !this.isOn) return null;
     this.audio.src = track.url;
     this.audio.play().catch(() => {});
     return track;
+  }
+
+  playCurrent() {
+    const track = this.getCurrentTrack();
+    if (!track || !this.isOn) return null;
+    return this.playTrack(track);
   }
 
   next() {
