@@ -1,6 +1,6 @@
 /**
  * Ponte para conectar o jogo (Grand Sertão Auto) à estação 92.5 FM hospedada no Render.
- * Suporta subpastas por cantor, listagem por artista e seleção de música específica via API.
+ * Sem chiado sintético: reproduz apenas as faixas de musicas/<Cantor>/<Musica>.mp3.
  */
 export class Radio925Client {
   constructor(baseUrl) {

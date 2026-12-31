@@ -1,8 +1,5 @@
-RÁDIO 92.5 FM — v3 (PASTAS POR CANTOR + API DE SELEÇÃO)
-=========================================================
+RÁDIO 92.5 FM — v4 (SEM CHIADO)
+================================
 
-Rotas disponíveis:
-- GET /health
-- GET /api/station
-- GET /api/artists           (ou ?artist=Nome)
-- GET /api/tracks/select     (aceita ?index=, ?artist=, ?title=, ?file=)
+O gerador de ruído branco / chiado sintético foi removido do index.html e do game-client.js.
+Quando musicas/ estiver vazia, a estação fica em silêncio com streamMode: "empty".

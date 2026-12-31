@@ -105,7 +105,7 @@ app.get("/api/station", (req, res) => {
     band: "FM",
     name: "Rádio São Francisco 92.5 FM",
     hasTracks: tracks.length > 0,
-    streamMode: tracks.length > 0 ? "playlist" : "static",
+    streamMode: tracks.length > 0 ? "playlist" : "empty",
     artistNames: artists.map((a) => a.artist),
     artists,
     tracks
@@ -143,7 +143,7 @@ app.get("/api/tracks/select", (req, res) => {
     return res.status(404).json({
       ok: false,
       error: "Pasta musicas/ vazia",
-      streamMode: "static"
+      streamMode: "empty"
     });
   }
 
