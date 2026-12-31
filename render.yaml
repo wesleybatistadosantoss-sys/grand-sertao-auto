@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: radio-925-fm
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health

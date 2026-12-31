@@ -1,0 +1,13 @@
+{
+  "name": "radio-925-fm-render",
+  "version": "1.0.0",
+  "description": "Estação 92.5 FM para Grand Sertão Auto no Render",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}
