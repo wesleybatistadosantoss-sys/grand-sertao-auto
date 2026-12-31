@@ -19,7 +19,7 @@
 
   .radio-unit {
     width: 100%;
-    max-width: 560px;
+    max-width: 580px;
     background: linear-gradient(180deg, #312721 0%, #191411 100%);
     border: 3px solid #524337;
     border-radius: 16px;
@@ -97,10 +97,10 @@
   .marquee-box {
     font-size: 12px;
     color: #bde06b;
-    line-height: 1.4;
+    line-height: 1.45;
     border-top: 1px dashed rgba(200, 240, 108, 0.25);
     padding-top: 7px;
-    min-height: 36px;
+    min-height: 44px;
   }
 
   .eq {
@@ -311,16 +311,19 @@ function playNextTrack() {
   const item = tracks[trackIdx % tracks.length];
   trackIdx++;
 
+  const title = item.title || item.file;
+  const artist = item.artist || "92.5 FM";
+
   musicEl.src = item.path;
   musicEl.onended = () => { if (isOn) playNextTrack(); };
   musicEl.onerror = () => {
-    $("status-text").textContent = "Erro ao carregar " + item.file;
+    $("status-text").textContent = `Erro ao carregar ${artist} - ${title}`;
     setStatic(Math.max(0.22, parseFloat($("static-slider").value)));
   };
 
   setStatic(parseFloat($("static-slider").value) * 0.20);
   $("status-mode").textContent = "TOCANDO AGORA";
-  $("status-text").textContent = "♪ " + item.file;
+  $("status-text").textContent = `♪ ${title} — ${artist}`;
   musicEl.play().catch(() => {});
 }
 
@@ -362,6 +365,7 @@ $("btn-power").addEventListener("click", async () => {
 
 $("btn-next").addEventListener("click", () => { if (isOn) playNextTrack(); });
 $("btn-sync").addEventListener("click", async () => {
+  trackIdx = 0;
   await fetchStation();
   if (isOn) playNextTrack();
 });

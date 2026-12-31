@@ -1,18 +1,15 @@
-RÁDIO 92.5 FM — PRONTA PARA O RENDER
-====================================
+RÁDIO 92.5 FM — PASTAS POR CANTOR (RENDER)
+=========================================
 
-Como subir no Render:
-1. Suba esta pasta para um repositório no GitHub (coloque seus .mp3 dentro de musicas/).
-   - Se musicas/ estiver vazia, o servidor sobe mesmo assim e a 92.5 FM fica só chiando.
-2. No Render, crie um Web Service apontando para o repositório:
-   - Build Command: npm install
-   - Start Command: npm start
-   (ou deixe o Render detectar o render.yaml).
-3. Após o deploy, você terá:
-   - Painel web: https://SEU-SERVICO.onrender.com/
-   - JSON da estação: https://SEU-SERVICO.onrender.com/api/station
-   - Faixas diretas: https://SEU-SERVICO.onrender.com/musicas/NOME.mp3
+Estrutura esperada em musicas/:
+  musicas/
+    Nome do Cantor/
+      nome_da_musica.mp3
+      outra-musica.mp3
 
-Como ligar no seu jogo:
-- Importe o `game-client.js` (ou faça fetch em `/api/station`) usando a URL do Render.
-- Se `hasTracks === false`, toque chiado no jogo.
+O que o servidor faz automaticamente:
+- Lê subpastas dentro de musicas/ de forma recursiva.
+- Usa o nome da pasta como `artist` (cantor). Se você renomear a pasta,
+  o cantor muda automaticamente na próxima leitura de /api/station.
+- Pega o nome do arquivo (sem extensão e trocando _ e - por espaço) como `title`.
+- Se musicas/ estiver vazia, `hasTracks` volta `false` e a 92.5 FM fica só chiando.

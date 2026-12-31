@@ -1,14 +1,12 @@
 /**
  * Ponte para conectar o jogo (Grand Sertão Auto) à estação 92.5 FM hospedada no Render.
- * Uso:
- *   const radio = new Radio925Client("https://SEU-SERVICO.onrender.com");
- *   await radio.connect();
- *   radio.setPower(true);
+ * Suporta subpastas por cantor em musicas/<Cantor>/<Musica>.mp3.
  */
 export class Radio925Client {
   constructor(baseUrl) {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
     this.tracks = [];
+    this.artists = [];
     this.index = 0;
     this.isOn = false;
     this.audio = new Audio();
@@ -24,6 +22,7 @@ export class Radio925Client {
     if (!res.ok) throw new Error("Falha ao consultar /api/station");
     const data = await res.json();
     this.tracks = Array.isArray(data.tracks) ? data.tracks : [];
+    this.artists = Array.isArray(data.artists) ? data.artists : [];
     return data;
   }
 
@@ -42,16 +41,21 @@ export class Radio925Client {
     }
   }
 
+  getCurrentTrack() {
+    if (!this.tracks.length) return null;
+    return this.tracks[this.index % this.tracks.length];
+  }
+
   playCurrent() {
-    if (!this.tracks.length || !this.isOn) return;
-    const track = this.tracks[this.index % this.tracks.length];
+    const track = this.getCurrentTrack();
+    if (!track || !this.isOn) return null;
     this.audio.src = track.url;
     this.audio.play().catch(() => {});
     return track;
   }
 
   next() {
-    if (!this.tracks.length) return;
+    if (!this.tracks.length) return null;
     this.index = (this.index + 1) % this.tracks.length;
     return this.playCurrent();
   }

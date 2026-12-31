@@ -16,38 +16,79 @@ app.use(express.json());
 app.use(express.static(__dirname));
 app.use("/musicas", express.static(MUSIC_DIR));
 
-function getTracks() {
+function cleanTitle(filename) {
+  return filename
+    .replace(/\.(mp3|ogg|wav|m4a)$/i, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function encodeRelPath(relParts) {
+  return "/musicas/" + relParts.map((part) => encodeURIComponent(part)).join("/");
+}
+
+function scanMusicRecursive(dirPath, relParts = []) {
+  let results = [];
+  let entries = [];
   try {
-    return fs
-      .readdirSync(MUSIC_DIR)
-      .filter((f) => /\.(mp3|ogg|wav|m4a)$/i.test(f))
-      .sort((a, b) => a.localeCompare(b, "pt-BR"))
-      .map((file) => ({
-        file,
-        url: `/musicas/${encodeURIComponent(file)}`
-      }));
+    entries = fs.readdirSync(dirPath, { withFileTypes: true });
   } catch (_) {
-    return [];
+    return results;
   }
+
+  entries.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+
+  for (const entry of entries) {
+    const nextParts = [...relParts, entry.name];
+    const fullPath = path.join(dirPath, entry.name);
+
+    if (entry.isDirectory()) {
+      results = results.concat(scanMusicRecursive(fullPath, nextParts));
+    } else if (entry.isFile() && /\.(mp3|ogg|wav|m4a)$/i.test(entry.name)) {
+      const artist = relParts.length > 0 ? relParts[0] : "92.5 FM";
+      const folderPath = relParts.length > 0 ? relParts.join("/") : "";
+      const title = cleanTitle(entry.name);
+      const encodedPath = encodeRelPath(nextParts);
+
+      results.push({
+        file: entry.name,
+        title,
+        artist,
+        folder: folderPath,
+        label: relParts.length > 0 ? `${artist} - ${title}` : title,
+        path: encodedPath
+      });
+    }
+  }
+
+  return results;
+}
+
+function getTracks() {
+  return scanMusicRecursive(MUSIC_DIR);
 }
 
 app.get("/health", (_req, res) => {
-  res.json({ ok: true, station: "92.5 FM", tracksCount: getTracks().length });
+  const tracks = getTracks();
+  res.json({ ok: true, station: "92.5 FM", tracksCount: tracks.length });
 });
 
 app.get("/api/station", (req, res) => {
   const tracks = getTracks();
   const baseUrl = `${req.protocol}://${req.get("host")}`;
+  const artists = [...new Set(tracks.map((t) => t.artist))];
+
   res.json({
     frequency: "92.5",
     band: "FM",
     name: "Rádio São Francisco 92.5 FM",
     hasTracks: tracks.length > 0,
     streamMode: tracks.length > 0 ? "playlist" : "static",
+    artists,
     tracks: tracks.map((t) => ({
-      file: t.file,
-      url: `${baseUrl}${t.url}`,
-      path: t.url
+      ...t,
+      url: `${baseUrl}${t.path}`
     }))
   });
 });
