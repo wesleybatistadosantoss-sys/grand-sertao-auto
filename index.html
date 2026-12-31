@@ -3,434 +3,528 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rádio 92.5 FM — São Francisco</title>
+<title>92.5 FM — Rádio São Francisco</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
+  :root {
+    --bg-0: #090a0d;
+    --bg-1: #111318;
+    --bg-2: #171a22;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --text: #f3f5f8;
+    --muted: #8b93a3;
+    --amber: #f5b841;
+    --amber-soft: rgba(245, 184, 65, 0.14);
+    --live: #4ade80;
+    --live-soft: rgba(74, 222, 128, 0.14);
+    --danger: #ef4444;
+    --radius-xl: 24px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    background: radial-gradient(circle at top, #231b15 0%, #0f0c0a 70%);
-    color: #f3e8d2;
     min-height: 100vh;
+    background:
+      radial-gradient(900px 420px at 50% -8%, rgba(245, 184, 65, 0.11), transparent 65%),
+      radial-gradient(600px 380px at 85% 100%, rgba(99, 102, 241, 0.07), transparent 60%),
+      var(--bg-0);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 24px 16px;
+    -webkit-font-smoothing: antialiased;
   }
 
-  .radio-unit {
+  .shell {
     width: 100%;
-    max-width: 640px;
-    background: linear-gradient(180deg, #312721 0%, #191411 100%);
-    border: 3px solid #524337;
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 26px 65px rgba(0,0,0,0.88), inset 0 2px 4px rgba(255,255,255,0.08);
-  }
-
-  .brand {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-    color: #cfa97a;
-    letter-spacing: 1.5px;
-    margin-bottom: 10px;
-    text-transform: uppercase;
-  }
-
-  .lcd {
-    background: linear-gradient(180deg, #1a2111 0%, #141a0d 100%);
-    border: 3px solid #0b0d08;
-    border-radius: 10px;
-    padding: 15px;
-    box-shadow: inset 0 0 24px rgba(0,0,0,0.95);
-    position: relative;
+    max-width: 780px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255,255,255,0.06);
     overflow: hidden;
   }
 
-  .lcd::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 2px, transparent 2px, transparent 4px);
-    pointer-events: none;
-  }
-
-  .lcd-top {
+  .topbar {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    font-size: 11px;
-    color: #c8f06c;
-    margin-bottom: 6px;
-    gap: 8px;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(17, 19, 24, 0.72);
+    backdrop-filter: blur(12px);
   }
 
-  .badge {
-    background: #c8f06c;
-    color: #161d0a;
-    font-weight: bold;
-    padding: 2px 7px;
-    border-radius: 3px;
-    font-size: 10px;
-  }
-  .badge.off { background: #47532d; color: #161d0a; }
-  .badge.empty { background: #7a6d5d; color: #16120d; }
+  .brand { display: flex; align-items: center; gap: 12px; }
 
-  .freq {
-    font-size: 46px;
-    font-weight: bold;
-    color: #dcff82;
-    text-shadow: 0 0 14px rgba(200, 240, 108, 0.55);
-    letter-spacing: 2px;
-    line-height: 1;
-    margin: 4px 0;
+  .freq-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--amber-soft);
+    border: 1px solid rgba(245, 184, 65, 0.35);
+    color: var(--amber);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
   }
 
-  .station-name {
-    font-size: 15px;
-    color: #f4d35e;
-    font-weight: bold;
-    margin-bottom: 6px;
-  }
+  .freq-pill span { font-size: 11px; text-transform: uppercase; opacity: 0.85; }
+  .brand-title h1 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .brand-title p { font-size: 12px; color: var(--muted); }
 
-  .marquee-box {
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
     font-size: 12px;
-    color: #bde06b;
-    line-height: 1.45;
-    border-top: 1px dashed rgba(200, 240, 108, 0.25);
-    padding-top: 7px;
-    min-height: 44px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.03);
+    color: var(--muted);
   }
+
+  .status-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .status-chip.live { color: var(--live); background: var(--live-soft); border-color: rgba(74, 222, 128, 0.3); }
+  .status-chip.live .dot { box-shadow: 0 0 10px var(--live); }
+  .status-chip.empty { color: var(--amber); background: var(--amber-soft); border-color: rgba(245, 184, 65, 0.3); }
+
+  .content { padding: 24px; display: grid; gap: 20px; }
+
+  .now-playing {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    display: grid;
+    gap: 18px;
+  }
+
+  .np-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+
+  .np-kicker {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--amber);
+    margin-bottom: 6px;
+  }
+
+  .track-title { font-size: clamp(20px, 3.2vw, 28px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 6px; }
+  .track-artist { font-size: 14px; color: var(--muted); }
 
   .eq {
     display: flex;
     align-items: flex-end;
-    gap: 4px;
-    height: 26px;
-    margin-top: 10px;
-  }
-  .eq span {
-    flex: 1;
-    background: linear-gradient(180deg, #dcff82 0%, #86be38 100%);
-    height: 4px;
-    border-radius: 2px;
-    transition: height 0.09s ease;
+    gap: 3px;
+    height: 36px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    flex-shrink: 0;
   }
 
-  .controls {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr 1fr;
-    gap: 8px;
-    margin-top: 15px;
+  .eq span {
+    width: 3px;
+    height: 5px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--amber), rgba(245, 184, 65, 0.35));
+    transition: height 110ms ease;
   }
+
+  .progress-wrap { display: grid; gap: 8px; }
+  .progress-bar { position: relative; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); cursor: pointer; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--amber), #ffe08a); transition: width 180ms linear; }
+  .time-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .controls-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+  .btn-group { display: flex; align-items: center; gap: 10px; }
 
   button {
-    background: #3d322a;
-    color: #f3e8d2;
-    border: 2px solid #5e4e41;
-    border-radius: 8px;
-    padding: 12px 8px;
-    font-size: 11px;
-    font-weight: bold;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--bg-2);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    padding: 11px 16px;
     cursor: pointer;
-    transition: 0.14s;
-    text-transform: uppercase;
-  }
-  button:hover { background: #504136; }
-  button:active { transform: translateY(1px); }
-  button.power-on { background: #c84b31; border-color: #ee7960; color: #fff; }
-
-  .slider-row {
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid #41352c;
-    font-size: 11px;
-    color: #cfa97a;
-  }
-  .slider-row label { display: flex; flex-direction: column; gap: 6px; }
-  input[type="range"] { accent-color: #e09f3e; cursor: pointer; }
-
-  .catalog {
-    margin-top: 14px;
-    padding: 12px;
-    background: #211b17;
-    border: 1px solid #41352c;
-    border-radius: 8px;
-    font-size: 11px;
-  }
-  .catalog-row {
-    display: grid;
-    grid-template-columns: 1fr 1.4fr auto;
-    gap: 8px;
+    display: inline-flex;
     align-items: center;
+    gap: 8px;
+    transition: transform 120ms ease, background 150ms ease, border-color 150ms ease;
   }
-  select {
-    background: #14100d;
-    color: #f3e8d2;
-    border: 1px solid #5e4e41;
-    border-radius: 6px;
-    padding: 9px 8px;
-    font-size: 11px;
-  }
-  .catalog button { padding: 9px 10px; }
 
-  .api-box {
-    margin-top: 12px;
-    padding: 10px 12px;
-    background: #211b17;
-    border: 1px solid #41352c;
-    border-radius: 8px;
-    font-size: 11px;
-    color: #c9b7a2;
+  button:hover { background: #20242f; border-color: rgba(255,255,255,0.24); }
+  button:active { transform: scale(0.98); }
+  button.primary { background: var(--amber); color: #13110d; border-color: transparent; padding: 11px 20px; }
+  button.primary:hover { background: #ffc656; }
+  button.primary.is-on { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+
+  .volume-box {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 190px;
+    flex: 1;
+    max-width: 260px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 9px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
   }
-  .api-box strong { color: #f4d35e; }
-  .api-box code { color: #dcff82; font-size: 10.5px; }
+
+  input[type="range"] { flex: 1; accent-color: var(--amber); cursor: pointer; }
+
+  .panel { background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px 20px; display: grid; gap: 12px; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+  .panel-head strong { color: var(--text); font-size: 13px; font-weight: 600; }
+  .select-grid { display: grid; grid-template-columns: 1fr 1.35fr auto; gap: 10px; }
+
+  select {
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg-0);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    padding: 11px 12px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  select:focus { border-color: rgba(245, 184, 65, 0.55); }
+
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 24px;
+    border-top: 1px solid var(--line);
+    background: rgba(17, 19, 24, 0.55);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .endpoints { display: flex; flex-wrap: wrap; gap: 8px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    color: #d4dae6;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--line);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  @media (max-width: 640px) {
+    .topbar, .content, .footer { padding-left: 16px; padding-right: 16px; }
+    .select-grid { grid-template-columns: 1fr; }
+    .volume-box { max-width: none; width: 100%; }
+  }
 </style>
 </head>
 <body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="freq-pill">92.5 <span>FM</span></div>
+        <div class="brand-title">
+          <h1>Rádio São Francisco</h1>
+          <p>Grand Sertão Auto • Stream direto</p>
+        </div>
+      </div>
+      <div id="status-chip" class="status-chip">
+        <span class="dot"></span>
+        <span id="status-label">Desligado</span>
+      </div>
+    </header>
 
-<div class="radio-unit">
-  <div class="brand">
-    <span>RENDER STREAM • 92.5 FM</span>
-    <span id="status-mode">DESLIGADO</span>
-  </div>
+    <section class="content">
+      <section class="now-playing" aria-live="polite">
+        <div class="np-top">
+          <div>
+            <div class="np-kicker" id="mode-kicker">Pronto para sintonizar</div>
+            <div class="track-title" id="track-title">Nenhuma faixa selecionada</div>
+            <div class="track-artist" id="track-artist">Ligue a rádio ou escolha um cantor abaixo</div>
+          </div>
+          <div class="eq" id="eq-bars" aria-hidden="true"></div>
+        </div>
 
-  <div class="lcd">
-    <div class="lcd-top">
-      <span>FM ESTÉREO</span>
-      <span id="signal-badge" class="badge off">OFF</span>
-    </div>
-    <div class="freq">92.5</div>
-    <div class="station-name">Rádio São Francisco 92.5 FM</div>
-    <div class="marquee-box" id="status-text">Pressione LIGAR para sintonizar a 92.5 FM...</div>
-    <div class="eq" id="eq-bars"></div>
-  </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progress-bar" title="Clique para buscar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="time-row">
+            <span id="time-current">0:00</span>
+            <span id="time-duration">0:00</span>
+          </div>
+        </div>
 
-  <div class="controls">
-    <button id="btn-power">⏻ Ligar</button>
-    <button id="btn-next">⏭ Próx. Música</button>
-    <button id="btn-sync">↻ Atualizar</button>
-  </div>
+        <div class="controls-row">
+          <div class="btn-group">
+            <button id="btn-power" class="primary" type="button">Ligar</button>
+            <button id="btn-next" type="button">Próxima</button>
+            <button id="btn-sync" type="button" title="Sincronizar pastas e músicas">Sincronizar</button>
+          </div>
 
-  <div class="slider-row">
-    <label>
-      <span>VOLUME: <strong id="vol-val">80%</strong></span>
-      <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.80">
-    </label>
-  </div>
+          <label class="volume-box">
+            <span>Vol</span>
+            <input id="vol-slider" type="range" min="0" max="1" step="0.02" value="0.8">
+            <span id="vol-val">80%</span>
+          </label>
+        </div>
+      </section>
 
-  <div class="catalog">
-    <div class="catalog-row">
-      <select id="artist-select"><option value="">Todos os cantores</option></select>
-      <select id="track-select"><option value="">Selecione uma música</option></select>
-      <button id="btn-play-selected">▶ Tocar</button>
-    </div>
-  </div>
+      <section class="panel">
+        <div class="panel-head">
+          <strong>Catálogo por cantor</strong>
+          <span id="catalog-summary">0 faixas • 0 cantores</span>
+        </div>
+        <div class="select-grid">
+          <select id="artist-select" aria-label="Filtrar por cantor">
+            <option value="">Todos os cantores</option>
+          </select>
+          <select id="track-select" aria-label="Escolher música">
+            <option value="">Carregando catálogo...</option>
+          </select>
+          <button id="btn-play-selected" type="button">Tocar faixa</button>
+        </div>
+      </section>
+    </section>
 
-  <div class="api-box">
-    <div>🎵 <strong>musicas/</strong>: <span id="count-musicas">0</span></div>
-    <div>API: <code>/api/artists</code> • <code>/api/tracks/select</code></div>
-  </div>
-</div>
+    <footer class="footer">
+      <span id="footer-note">Sem chiado • Reprodução direta de musicas/</span>
+      <div class="endpoints">
+        <code>/api/station</code>
+        <code>/api/artists</code>
+        <code>/api/tracks/select</code>
+      </div>
+    </footer>
+  </main>
 
-<script>
-const musicEl = new Audio();
-musicEl.crossOrigin = "anonymous";
-musicEl.preload = "auto";
+  <script>
+    const audio = new Audio();
+    audio.crossOrigin = "anonymous";
+    audio.preload = "auto";
 
-let isOn = false, tracks = [], artistsData = [], trackIdx = 0, eqTimer = null;
-
-const $ = (id) => document.getElementById(id);
-const eqEl = $("eq-bars");
-const eqBars = Array.from({ length: 16 }, () => {
-  const s = document.createElement("span");
-  eqEl.appendChild(s);
-  return s;
-});
-
-musicEl.volume = parseFloat($("vol-slider").value);
-
-function updateBadge() {
-  const badge = $("signal-badge");
-  if (!isOn) {
-    badge.textContent = "OFF";
-    badge.className = "badge off";
-  } else if (tracks.length === 0) {
-    badge.textContent = "VAZIA";
-    badge.className = "badge empty";
-  } else {
-    badge.textContent = "NO AR";
-    badge.className = "badge";
-  }
-}
-
-function populateCatalog() {
-  const artistSel = $("artist-select");
-  const prevArtist = artistSel.value;
-  artistSel.innerHTML = `<option value="">Todos os cantores</option>`;
-
-  for (const group of artistsData) {
-    const opt = document.createElement("option");
-    opt.value = group.artist;
-    opt.textContent = `${group.artist} (${group.count})`;
-    artistSel.appendChild(opt);
-  }
-  if (artistsData.some((g) => g.artist === prevArtist)) {
-    artistSel.value = prevArtist;
-  }
-  populateTracksForArtist();
-}
-
-function populateTracksForArtist() {
-  const selectedArtist = $("artist-select").value;
-  const trackSel = $("track-select");
-  trackSel.innerHTML = "";
-
-  const list = selectedArtist
-    ? tracks.filter((t) => t.artist === selectedArtist)
-    : tracks;
-
-  if (!list.length) {
-    trackSel.innerHTML = `<option value="">Sem músicas</option>`;
-    return;
-  }
-
-  for (const t of list) {
-    const opt = document.createElement("option");
-    opt.value = String(t.index);
-    opt.textContent = selectedArtist ? t.title : `${t.artist} — ${t.title}`;
-    trackSel.appendChild(opt);
-  }
-}
-
-async function fetchStation() {
-  try {
-    const [stationRes, artistsRes] = await Promise.all([
-      fetch("/api/station", { cache: "no-store" }),
-      fetch("/api/artists", { cache: "no-store" })
-    ]);
-    const stationData = await stationRes.json();
-    const artistsJson = await artistsRes.json();
-    tracks = Array.isArray(stationData.tracks) ? stationData.tracks : [];
-    artistsData = Array.isArray(artistsJson.artists) ? artistsJson.artists : [];
-  } catch (_) {
-    tracks = [];
-    artistsData = [];
-  }
-  $("count-musicas").textContent = `${tracks.length} faixa(s) • ${artistsData.length} cantor(es)`;
-  populateCatalog();
-  updateBadge();
-}
-
-function playItem(item) {
-  if (!isOn || !item) return;
-  trackIdx = typeof item.index === "number" ? item.index + 1 : trackIdx + 1;
-  const title = item.title || item.file;
-  const artist = item.artist || "92.5 FM";
-
-  musicEl.src = item.path;
-  musicEl.onended = () => { if (isOn) playNextTrack(); };
-  musicEl.onerror = () => {
-    $("status-text").textContent = `Erro ao carregar ${artist} - ${title}`;
-  };
-
-  $("status-mode").textContent = "TOCANDO AGORA";
-  $("status-text").textContent = `♪ ${title} — ${artist}`;
-  musicEl.play().catch(() => {});
-}
-
-function playNextTrack() {
-  if (!isOn) return;
-  if (tracks.length === 0) {
-    $("status-mode").textContent = "SEM MÚSICAS";
-    $("status-text").textContent = "Pasta musicas/ vazia no Render.";
-    return;
-  }
-
-  const item = tracks[trackIdx % tracks.length];
-  playItem(item);
-}
-
-async function playSelectedFromApi() {
-  const idxVal = $("track-select").value;
-  if (idxVal === "") return;
-
-  isOn = true;
-  $("btn-power").classList.add("power-on");
-  $("btn-power").textContent = "⏻ Desligar";
-  startEq();
-  updateBadge();
-
-  try {
-    const res = await fetch(`/api/tracks/select?index=${encodeURIComponent(idxVal)}`, {
-      cache: "no-store"
+    const $ = (id) => document.getElementById(id);
+    const eqEl = $("eq-bars");
+    const eqBars = Array.from({ length: 14 }, () => {
+      const bar = document.createElement("span");
+      eqEl.appendChild(bar);
+      return bar;
     });
-    if (!res.ok) throw new Error("Falha ao selecionar");
-    const data = await res.json();
-    playItem(data.track);
-  } catch (_) {
-    $("status-text").textContent = "Não foi possível selecionar essa música pela API.";
-  }
-}
 
-function startEq() {
-  if (eqTimer) clearInterval(eqTimer);
-  eqTimer = setInterval(() => {
-    eqBars.forEach((bar) => {
-      if (!isOn || tracks.length === 0 || musicEl.paused) {
-        bar.style.height = "3px";
+    let isOn = false, tracks = [], artistsData = [], trackIdx = 0, eqTimer = null;
+    audio.volume = parseFloat($("vol-slider").value);
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec <= 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function setStatus(mode, text, kicker) {
+      const chip = $("status-chip");
+      chip.className = "status-chip";
+      if (mode === "live") chip.classList.add("live");
+      if (mode === "empty") chip.classList.add("empty");
+      $("status-label").textContent = text;
+      if (kicker) $("mode-kicker").textContent = kicker;
+    }
+
+    function updatePowerUi() {
+      const btn = $("btn-power");
+      btn.textContent = isOn ? "Desligar" : "Ligar";
+      btn.classList.toggle("is-on", isOn);
+    }
+
+    function populateCatalog() {
+      const artistSel = $("artist-select");
+      const prevArtist = artistSel.value;
+      artistSel.innerHTML = '<option value="">Todos os cantores</option>';
+
+      for (const group of artistsData) {
+        const opt = document.createElement("option");
+        opt.value = group.artist;
+        opt.textContent = `${group.artist} (${group.count})`;
+        artistSel.appendChild(opt);
+      }
+
+      if (artistsData.some((g) => g.artist === prevArtist)) artistSel.value = prevArtist;
+      populateTracksForArtist();
+    }
+
+    function populateTracksForArtist() {
+      const selectedArtist = $("artist-select").value;
+      const trackSel = $("track-select");
+      trackSel.innerHTML = "";
+
+      const list = selectedArtist ? tracks.filter((t) => t.artist === selectedArtist) : tracks;
+      if (!list.length) {
+        trackSel.innerHTML = '<option value="">Nenhuma música encontrada</option>';
         return;
       }
-      bar.style.height = (3 + Math.random() * 25) + "px";
+
+      for (const t of list) {
+        const opt = document.createElement("option");
+        opt.value = String(t.index);
+        opt.textContent = selectedArtist ? t.title : `${t.artist} — ${t.title}`;
+        trackSel.appendChild(opt);
+      }
+    }
+
+    async function fetchCatalog() {
+      try {
+        const [stationRes, artistsRes] = await Promise.all([
+          fetch("/api/station", { cache: "no-store" }),
+          fetch("/api/artists", { cache: "no-store" })
+        ]);
+        const stationData = await stationRes.json();
+        const artistsJson = await artistsRes.json();
+        tracks = Array.isArray(stationData.tracks) ? stationData.tracks : [];
+        artistsData = Array.isArray(artistsJson.artists) ? artistsJson.artists : [];
+      } catch (_) {
+        tracks = [];
+        artistsData = [];
+      }
+
+      $("catalog-summary").textContent = `${tracks.length} faixa(s) • ${artistsData.length} cantor(es)`;
+      populateCatalog();
+
+      if (!isOn) setStatus("off", "Desligado", "Pronto para sintonizar");
+      else if (!tracks.length) setStatus("empty", "Sem músicas", "Pasta musicas/ vazia");
+    }
+
+    function playItem(item) {
+      if (!isOn || !item) return;
+      trackIdx = typeof item.index === "number" ? item.index + 1 : trackIdx + 1;
+
+      const title = item.title || item.file;
+      const artist = item.artist || "92.5 FM";
+
+      $("track-title").textContent = title;
+      $("track-artist").textContent = artist;
+      setStatus("live", "No ar", "Reproduzindo agora");
+
+      audio.src = item.path;
+      audio.onended = () => { if (isOn) playNextTrack(); };
+      audio.onerror = () => {
+        setStatus("empty", "Erro de áudio", "Falha ao carregar faixa");
+        $("track-artist").textContent = `Não foi possível abrir ${artist} — ${title}`;
+      };
+
+      audio.play().catch(() => {});
+    }
+
+    function playNextTrack() {
+      if (!isOn) return;
+      if (!tracks.length) {
+        setStatus("empty", "Sem músicas", "Pasta musicas/ vazia");
+        $("track-title").textContent = "Nenhuma música na pasta";
+        $("track-artist").textContent = "Adicione subpastas de cantores em musicas/";
+        return;
+      }
+      playItem(tracks[trackIdx % tracks.length]);
+    }
+
+    async function playSelectedFromApi() {
+      const idxVal = $("track-select").value;
+      if (idxVal === "") return;
+
+      isOn = true;
+      updatePowerUi();
+      setStatus("live", "Selecionando", "Consultando API");
+
+      try {
+        const res = await fetch(`/api/tracks/select?index=${encodeURIComponent(idxVal)}`, { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        playItem(data.track);
+      } catch (_) {
+        setStatus("empty", "Erro", "Faixa não encontrada");
+      }
+    }
+
+    function startEq() {
+      if (eqTimer) clearInterval(eqTimer);
+      eqTimer = setInterval(() => {
+        const active = isOn && tracks.length > 0 && !audio.paused;
+        eqBars.forEach((bar) => {
+          bar.style.height = active ? `${5 + Math.random() * 27}px` : "4px";
+        });
+      }, 120);
+    }
+
+    audio.addEventListener("timeupdate", () => {
+      const cur = audio.currentTime || 0;
+      const dur = audio.duration || 0;
+      $("time-current").textContent = formatTime(cur);
+      $("time-duration").textContent = formatTime(dur);
+      $("progress-fill").style.width = dur > 0 ? `${(cur / dur) * 100}%` : "0%";
     });
-  }, 105);
-}
 
-$("artist-select").addEventListener("change", populateTracksForArtist);
-$("btn-play-selected").addEventListener("click", playSelectedFromApi);
+    $("progress-bar").addEventListener("click", (e) => {
+      if (!audio.duration) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      audio.currentTime = ratio * audio.duration;
+    });
 
-$("btn-power").addEventListener("click", async () => {
-  isOn = !isOn;
+    $("artist-select").addEventListener("change", populateTracksForArtist);
+    $("btn-play-selected").addEventListener("click", playSelectedFromApi);
 
-  if (isOn) {
-    $("btn-power").classList.add("power-on");
-    $("btn-power").textContent = "⏻ Desligar";
-    $("status-mode").textContent = "SINTONIZANDO...";
-    $("status-text").textContent = "Conectando à 92.5 FM no Render...";
+    $("btn-power").addEventListener("click", async () => {
+      isOn = !isOn;
+      updatePowerUi();
+
+      if (isOn) {
+        setStatus("live", "Conectando", "Sintonizando 92.5 FM");
+        await fetchCatalog();
+        playNextTrack();
+      } else {
+        audio.pause();
+        setStatus("off", "Desligado", "Reprodução pausada");
+      }
+    });
+
+    $("btn-next").addEventListener("click", () => { if (isOn) playNextTrack(); });
+    $("btn-sync").addEventListener("click", async () => {
+      trackIdx = 0;
+      setStatus("live", "Atualizando", "Lendo pastas");
+      await fetchCatalog();
+      if (isOn) playNextTrack();
+    });
+
+    $("vol-slider").addEventListener("input", () => {
+      const v = parseFloat($("vol-slider").value);
+      $("vol-val").textContent = `${Math.round(v * 100)}%`;
+      audio.volume = v;
+    });
+
+    fetchCatalog();
     startEq();
-    await fetchStation();
-    playNextTrack();
-  } else {
-    $("btn-power").classList.remove("power-on");
-    $("btn-power").textContent = "⏻ Ligar";
-    $("status-mode").textContent = "DESLIGADO";
-    $("status-text").textContent = "Pressione LIGAR para sintonizar a 92.5 FM...";
-    musicEl.pause();
-    updateBadge();
-  }
-});
-
-$("btn-next").addEventListener("click", () => { if (isOn) playNextTrack(); });
-$("btn-sync").addEventListener("click", async () => {
-  trackIdx = 0;
-  await fetchStation();
-  if (isOn) playNextTrack();
-});
-
-$("vol-slider").addEventListener("input", () => {
-  const v = parseFloat($("vol-slider").value);
-  $("vol-val").textContent = Math.round(v * 100) + "%";
-  musicEl.volume = v;
-});
-
-fetchStation();
-startEq();
-</script>
+  </script>
 </body>
 </html>
+```[cite: 23]
